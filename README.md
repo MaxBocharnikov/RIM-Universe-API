@@ -1,5 +1,8 @@
 # RIM-Universe-API
 
+REST API for Rick and Morty characters, built with **Express 5** and **TypeScript**.
+Data is kept in memory and resets to the initial set on every restart.
+
 ## Requirements
 - **Node.js 24.x**
 
@@ -28,15 +31,32 @@ Production mode
 npm start
 ```
 
-## API
+The server listens on `http://localhost:3000` by default. Set the `PORT`
+environment variable to change the port.
 
+## Project structure
+
+```
+src/
+├── server.ts       # Entry point: starts the HTTP server
+├── app.ts          # Creates the Express app, connects middleware and routes
+├── routes/         # Maps URLs and HTTP methods to controllers
+├── controllers/    # Reads the request, calls a service, sends the response
+├── services/       # Business logic: CRUD, filtering, statistics
+├── middleware/     # Request logger, 404 handler, error handler
+├── lib/            # HttpError class and request body validation
+└── data/           # Character types and in-memory data
+```
+
+## API
 
 ### Endpoints
 
 | Method   | Path                | Description                            | Success        |
 | -------- | ------------------- | -------------------------------------- | -------------- |
 | `GET`    | `/health`           | Health check                           | `200 OK`       |
-| `GET`    | `/characters`       | List all characters                    | `200 OK`       |
+| `GET`    | `/characters`       | List characters, with optional filters | `200 OK`       |
+| `GET`    | `/characters/stats` | Get character statistics               | `200 OK`       |
 | `POST`   | `/characters`       | Create a character                     | `201 Created`  |
 | `GET`    | `/characters/:id`   | Get one character                      | `200 OK`       |
 | `PUT`    | `/characters/:id`   | Replace a character (all fields)       | `200 OK`       |
@@ -45,6 +65,44 @@ npm start
 
 Error responses have the shape `{ "error": "<message>" }` with an appropriate
 status code (`400`, `404`, `405`, `500`).
+
+### `GET /characters`
+
+Returns an array of characters. Optional query parameters:
+
+| Parameter | Description                                                 | Example          |
+| --------- | ----------------------------------------------------------- | ---------------- |
+| `status`  | Exact match, one of `alive`, `dead`, `unknown`              | `?status=alive`  |
+| `species` | Match on the full species name, case-insensitive            | `?species=human` |
+
+When both are given, a character must match both:
+
+```bash
+curl "http://localhost:3000/characters?status=alive&species=human"
+```
+
+An unsupported `status` returns `400 Bad Request`:
+
+```json
+{
+    "error": "Invalid status filter"
+}
+```
+
+### `GET /characters/stats`
+
+Returns the total number of characters and the count for each status.
+
+```json
+{
+    "total": 2,
+    "byStatus": {
+        "alive": 1,
+        "dead": 1,
+        "unknown": 0
+    }
+}
+```
 
 ### `POST /characters`
 

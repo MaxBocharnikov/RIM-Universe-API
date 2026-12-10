@@ -27,7 +27,7 @@ export const characters: Character[] = [
     {
         id: '550e8400-e29b-41d4-a716-446655440002',
         name: 'Morty Smith',
-        status: 'alive',
+        status: 'dead',
         species: 'Human',
         location: 'Earth (C-137)',
         gender: 'male',
