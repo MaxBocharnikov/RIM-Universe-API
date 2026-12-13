@@ -1,5 +1,5 @@
-import type {Request, Response, NextFunction} from "express";
-import {HttpError} from "../lib";
+import type { Request, Response, NextFunction } from 'express';
+import { HttpError } from '../lib';
 
 export function errorHandler(
     err: unknown,

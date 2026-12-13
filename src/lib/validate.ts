@@ -1,4 +1,9 @@
-import type { CharacterGender, CharacterInput, CharacterPatch, CharacterStatus } from '../data/characters';
+import type {
+    CharacterGender,
+    CharacterInput,
+    CharacterPatch,
+    CharacterStatus,
+} from '../data/characters';
 
 const STATUSES: CharacterStatus[] = ['alive', 'dead', 'unknown'];
 const GENDERS: CharacterGender[] = ['male', 'female', 'genderless', 'unknown'];

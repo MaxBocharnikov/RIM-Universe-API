@@ -1,6 +1,6 @@
-import {Request, Response} from 'express';
-import {StatusCodes} from "http-status-codes";
+import { Request, Response } from 'express';
+import { StatusCodes } from 'http-status-codes';
 
 export function notFoundHandler(req: Request, res: Response) {
-    res.status(StatusCodes.NOT_FOUND).json({error: 'Not Found'});
+    res.status(StatusCodes.NOT_FOUND).json({ error: 'Not Found' });
 }

@@ -8,5 +8,5 @@ export function requestLogger(req: Request, res: Response, next: NextFunction): 
         console.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${ms}ms`);
     });
 
-    next()
+    next();
 }

@@ -1,10 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { StatusCodes } from 'http-status-codes';
-import {
-    characters,
-    type Character,
-    type CharacterStatus,
-} from '../data/characters';
+import { characters, type Character, type CharacterStatus } from '../data/characters';
 import { HttpError, parseCharacterInput, parseCharacterPatch } from '../lib';
 
 const VALID_STATUSES: CharacterStatus[] = ['alive', 'dead', 'unknown'];
@@ -28,7 +24,9 @@ export function list(filters?: { status?: string; species?: string }): Character
         if (!species) {
             throw new HttpError(StatusCodes.BAD_REQUEST, 'Invalid species filter');
         }
-        result = result.filter((character) => character.species.toLowerCase() === species.toLowerCase());
+        result = result.filter(
+            (character) => character.species.toLowerCase() === species.toLowerCase(),
+        );
     }
 
     return result;

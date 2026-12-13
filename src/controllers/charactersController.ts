@@ -1,13 +1,13 @@
 import type { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import {charactersService} from '../services'
+import { charactersService } from '../services';
 
 export function list(req: Request, res: Response): void {
-    const filters: {status?: string; species?: string} = {};
-    if(req.query.status) {
+    const filters: { status?: string; species?: string } = {};
+    if (req.query.status) {
         filters.status = req.query.status as string;
     }
-    if(req.query.species) {
+    if (req.query.species) {
         filters.species = req.query.species as string;
     }
     const characters = charactersService.list(filters);
