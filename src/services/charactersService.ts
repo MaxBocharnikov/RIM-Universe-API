@@ -1,9 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { StatusCodes } from 'http-status-codes';
 import { characters, type Character, type CharacterStatus } from '../data/characters';
-import { HttpError, parseCharacterInput, parseCharacterPatch } from '../lib';
-
-const VALID_STATUSES: CharacterStatus[] = ['alive', 'dead', 'unknown'];
+import { HttpError, isStatus, parseCharacterInput, parseCharacterPatch } from '../lib';
 
 function findIndex(id: string): number {
     return characters.findIndex((c) => c.id === id);
@@ -13,7 +11,7 @@ export function list(filters?: { status?: string; species?: string }): Character
     let result = characters;
 
     if (filters?.status !== undefined) {
-        if (!VALID_STATUSES.includes(filters.status as CharacterStatus)) {
+        if (!isStatus(filters.status)) {
             throw new HttpError(StatusCodes.BAD_REQUEST, 'Invalid status filter');
         }
         result = result.filter((character) => character.status === filters.status);
