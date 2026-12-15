@@ -6,23 +6,29 @@ import { charactersService } from '../services';
 type IdParams = { id: string };
 
 function readQueryString(value: unknown, name: string): string | undefined {
-    if (!value) return undefined;
+    if (!value) return;
+
     if (typeof value !== 'string') {
         throw new HttpError(StatusCodes.BAD_REQUEST, `Invalid ${name} filter`);
     }
+
     return value;
 }
 
 export function list(req: Request, res: Response): void {
     const filters: { status?: string; species?: string } = {};
     const status = readQueryString(req.query.status, 'status');
+
     if (status !== undefined) {
         filters.status = status;
     }
+
     const species = readQueryString(req.query.species, 'species');
+
     if (species !== undefined) {
         filters.species = species;
     }
+
     const characters = charactersService.list(filters);
     res.status(StatusCodes.OK).json(characters);
 }
