@@ -10,5 +10,4 @@ charactersRouter.post('/', charactersController.create);
 charactersRouter.put('/:id', charactersController.replace);
 charactersRouter.patch('/:id', charactersController.patch);
 charactersRouter.delete('/:id', charactersController.remove);
-
 charactersRouter.post('/:id', charactersController.methodNotAllowed);

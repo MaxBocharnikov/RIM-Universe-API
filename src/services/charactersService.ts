@@ -1,73 +1,59 @@
-import { randomUUID } from 'node:crypto';
 import { StatusCodes } from 'http-status-codes';
-import { characters, type Character, type CharacterStatus } from '../data/characters';
+import { isUUID } from 'validator';
 import { HttpError, isStatus, parseCharacterInput, parseCharacterPatch } from '../lib';
+import { Character, CharacterStats, CharacterStatus } from '../types';
+import { characterRepository } from '../repositories';
 
-function findIndex(id: string): number {
-    return characters.findIndex((c) => c.id === id);
-}
-
-export function list(filters?: { status?: string; species?: string }): Character[] {
-    let result = characters;
-
+export function list(filters?: { status?: string; species?: string }): Promise<Character[]> {
     if (filters?.status !== undefined) {
         if (!isStatus(filters.status)) {
             throw new HttpError(StatusCodes.BAD_REQUEST, 'Invalid status filter');
         }
-        result = result.filter((character) => character.status === filters.status);
     }
-
     if (filters?.species !== undefined) {
         const species = filters.species.trim();
         if (!species) {
             throw new HttpError(StatusCodes.BAD_REQUEST, 'Invalid species filter');
         }
-        result = result.filter(
-            (character) => character.species.toLowerCase() === species.toLowerCase(),
-        );
     }
-
-    return result;
+    return characterRepository.findAll(filters);
 }
 
-export function getById(id: string): Character {
-    const character = characters.find((character) => character.id === id);
+export async function getById(id: string): Promise<Character> {
+    if (!isUUID(id)) {
+        throw new HttpError(StatusCodes.BAD_REQUEST, 'Invalid character ID');
+    }
+    const character = await characterRepository.getById(id);
     if (!character) {
         throw new HttpError(StatusCodes.NOT_FOUND, 'Character not found');
     }
     return character;
 }
 
-export function create(body: unknown): Character {
+export async function create(body: unknown): Promise<Character> {
     const input = parseCharacterInput(body);
     if (!input) {
         throw new HttpError(StatusCodes.BAD_REQUEST, 'Invalid character data');
     }
-
-    const created: Character = { id: randomUUID(), ...input };
-    characters.push(created);
-    return created;
+    return characterRepository.insert(input);
 }
 
-export function replace(id: string, body: unknown): Character {
-    const index = findIndex(id);
-    if (index === -1) {
+export async function replace(id: string, body: unknown): Promise<Character> {
+    const found = await characterRepository.getById(id);
+    if (!found) {
         throw new HttpError(StatusCodes.NOT_FOUND, 'Character not found');
     }
-
     const input = parseCharacterInput(body);
     if (!input) {
         throw new HttpError(StatusCodes.BAD_REQUEST, 'Invalid character data');
     }
 
-    characters[index] = { id, ...input };
-    return characters[index];
+    return characterRepository.updateById(id, input);
 }
 
-export function patch(id: string, body: unknown): Character {
-    const index = findIndex(id);
-    const character = characters[index];
-    if (index === -1 || !character) {
+export async function patch(id: string, body: unknown): Promise<Character> {
+    const found = await characterRepository.getById(id);
+    if (!found) {
         throw new HttpError(StatusCodes.NOT_FOUND, 'Character not found');
     }
 
@@ -76,28 +62,33 @@ export function patch(id: string, body: unknown): Character {
         throw new HttpError(StatusCodes.BAD_REQUEST, 'Invalid patch data');
     }
 
-    characters[index] = { ...character, ...patchData };
-    return characters[index];
+    return characterRepository.updateById(id, patchData);
 }
 
-export function remove(id: string): void {
-    const index = findIndex(id);
-    if (index === -1) {
+export async function remove(id: string): Promise<void> {
+    const found = await characterRepository.getById(id);
+    if (!found) {
         throw new HttpError(StatusCodes.NOT_FOUND, 'Character not found');
     }
-    characters.splice(index, 1);
+    const deleted = await characterRepository.deleteById(id);
+    if (!deleted) {
+        throw new HttpError(StatusCodes.NOT_FOUND, 'Character not found');
+    }
 }
 
-export function getStats(): { total: number; byStatus: Record<CharacterStatus, number> } {
+export async function getStats(): Promise<CharacterStats> {
+    const [total, rows] = await Promise.all([
+        characterRepository.countALL(),
+        characterRepository.countByStatus(),
+    ]);
     const byStatus: Record<CharacterStatus, number> = {
         alive: 0,
         dead: 0,
         unknown: 0,
     };
-
-    for (const character of characters) {
-        byStatus[character.status] += 1;
+    for (const { status, count } of rows) {
+        byStatus[status] = count;
     }
 
-    return { total: characters.length, byStatus };
+    return { total, byStatus };
 }
