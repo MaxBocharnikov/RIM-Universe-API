@@ -67,10 +67,13 @@ export async function patch(id: string, body: unknown): Promise<Character> {
 
 export async function remove(id: string): Promise<void> {
     const found = await characterRepository.getById(id);
+
     if (!found) {
         throw new HttpError(StatusCodes.NOT_FOUND, 'Character not found');
     }
+
     const deleted = await characterRepository.deleteById(id);
+
     if (!deleted) {
         throw new HttpError(StatusCodes.NOT_FOUND, 'Character not found');
     }

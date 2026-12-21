@@ -3,6 +3,8 @@ import { Character, CharacterInput, CharacterPatch, CharacterStatus } from '../t
 
 type StatusCount = { status: CharacterStatus; count: number };
 
+const CREATION_FIELDS = ['name', 'status', 'species', 'location', 'gender', 'age'] as const;
+
 export async function findAll(filters?: {
     status?: string;
     species?: string;
@@ -69,10 +71,9 @@ export async function updateById(
     id: string,
     input: CharacterInput | CharacterPatch,
 ): Promise<Character> {
-    const allowedFields = ['name', 'status', 'species', 'location', 'gender', 'age'] as const;
     const values: Array<string | number> = [];
     const fields: string[] = [];
-    for (const key of allowedFields) {
+    for (const key of CREATION_FIELDS) {
         const value = input[key];
         if (value) {
             values.push(value);
