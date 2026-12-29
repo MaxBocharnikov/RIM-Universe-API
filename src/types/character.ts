@@ -1,17 +1,9 @@
-export type CharacterStatus = 'alive' | 'dead' | 'unknown';
-export type CharacterGender = 'male' | 'female' | 'genderless' | 'unknown';
+import { type Character, CharacterStatus, CharacterGender } from '@prisma/client';
 
-export interface Character {
-    id: number;
-    name: string;
-    status: CharacterStatus;
-    species: string;
-    location: string;
-    gender: CharacterGender;
-    age: number;
-}
+export { type Character, CharacterStatus, CharacterGender };
 
 export type CharacterStatusStats = Record<CharacterStatus, number>;
+
 export interface CharacterStats {
     total: number;
     byStatus: CharacterStatusStats;
